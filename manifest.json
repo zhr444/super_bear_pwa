@@ -1,0 +1,26 @@
+{
+  "name": "Супер Медведь 3D",
+  "short_name": "Супер Медведь",
+  "description": "3D-платформер про Баарена и Шику с Черепахоградом, Снежной долиной, магазином нарядов и без рекламы.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#48b8f0",
+  "theme_color": "#4b50ab",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
