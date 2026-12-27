@@ -72,7 +72,15 @@
     .panel h1 { font-size: 26px; font-weight: 900; margin-bottom: 6px; text-shadow: 0 3px 6px rgba(0,0,0,0.35); }
     .panel p.subtitle { font-size: 13.5px; line-height: 1.4; color: #e8ebff; margin-bottom: 14px; font-weight: 600; }
 
-    .world-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .world-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .world-card.wide { grid-column: span 3; background: linear-gradient(135deg, rgba(16,185,129,0.28), rgba(59,130,246,0.28)); border-color: #6ee7b7; }
+    .world-card.boss-card { grid-column: span 3; background: linear-gradient(135deg, rgba(168,85,247,0.34), rgba(234,179,8,0.25)); border-color: #e879f9; }
+    @media (max-width: 520px) { .world-cards { grid-template-columns: 1fr; } .world-card.wide, .world-card.boss-card { grid-column: span 1; } }
+    #boss-bar-wrap { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: min(320px, 56vw); background: rgba(18, 22, 48, 0.82); border: 2px solid #f0abfc; border-radius: 999px; padding: 5px 10px; display: none; z-index: 19; text-align: center; }
+    #boss-bar-title { font-size: 11px; font-weight: 900; color: #f5d0fe; margin-bottom: 3px; text-shadow: 0 1px 2px #000; }
+    #boss-bar-track { width: 100%; height: 10px; background: rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden; }
+    #boss-bar-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #d946ef, #facc15); transition: width 0.2s; }
+    .icon-btn.skate-on { background: linear-gradient(180deg, #34d399, #059669); border-color: #d1fae5; }
     .world-card { background: rgba(15, 23, 52, 0.45); border: 3px solid rgba(255,255,255,0.35); border-radius: 18px; padding: 12px 10px; cursor: pointer; transition: transform 0.12s, border-color 0.15s; text-align: center; color: #fff; }
     .world-card:hover { transform: translateY(-2px); border-color: #ffe066; }
     .world-card.selected { border-color: #ffe047; background: rgba(255, 213, 79, 0.22); }
@@ -123,6 +131,7 @@
         </div>
         <div class="hud-right">
           <div class="lives-badge"><span class="lives-label">ЖИЗНИ</span><span class="lives-num" id="lives-count">3</span></div>
+          <button class="icon-btn" id="btn-skate" title="Скейтборд (T)">🛹</button>
           <button class="icon-btn shop-btn" id="btn-shop" title="Магазин">🛍️</button>
           <button class="icon-btn" id="btn-emote" title="Эмоции">😊</button>
           <button class="icon-btn" id="btn-mute" title="Звук">🔊</button>
@@ -137,6 +146,10 @@
         <button class="emote-opt" data-emote="💃">💃</button>
       </div>
       <div id="emote-bubble">👋</div>
+      <div id="boss-bar-wrap">
+        <div id="boss-bar-title">👑 КОРОЛЕВА ПЧЁЛ</div>
+        <div id="boss-bar-track"><div id="boss-bar-fill"></div></div>
+      </div>
       <div id="move-badge">Длинный прыжок!</div>
       <div id="action-prompt">Нажмите B</div>
       <div id="toast">Медведь спасён!</div>
@@ -162,17 +175,32 @@
     <div class="overlay" id="title-overlay">
       <div class="panel">
         <h1>🐻 Супер Медведь 3D</h1>
-        <p class="subtitle">Полное издание с Магазином одежды, эмоциями, двумя мирами, длинным прыжком, нырком и шлепком животом — без рекламы!</p>
+        <p class="subtitle">Полное издание с тремя мирами (Черепахоград, Снежная долина, Пустыня), Магазином нарядов, эмоциями и всеми трюками Баарена!</p>
         <div class="world-cards">
-          <button class="world-card selected" data-world="turtle">
+          <button class="world-card wide selected" data-world="hub">
+            <div class="emoji">🏡</div>
+            <div class="name">Медвежья Деревня (Хаб)</div>
+            <div class="desc">Порталы во все миры, лавка нарядов, батуты и все спасённые друзья!</div>
+          </button>
+          <button class="world-card" data-world="turtle">
             <div class="emoji">🐢</div>
             <div class="name">Черепахоград</div>
-            <div class="desc">Речка, водопад, лианы и 3 медведя</div>
+            <div class="desc">Водопад, лианы и сундук</div>
           </button>
           <button class="world-card" data-world="snow">
             <div class="emoji">❄️</div>
             <div class="name">Снежная долина</div>
-            <div class="desc">Домик, скользкий лёд и снегопад</div>
+            <div class="desc">Домик, лёд и снегопад</div>
+          </button>
+          <button class="world-card" data-world="desert">
+            <div class="emoji">🏜️</div>
+            <div class="name">Пустыня</div>
+            <div class="desc">Пирамида, оазис и пальмы</div>
+          </button>
+          <button class="world-card boss-card" data-world="boss">
+            <div class="emoji">👑🐝</div>
+            <div class="name">Арена Босса: Королева Пчёл</div>
+            <div class="desc">Победи босса, забери +50 монет и Королевский плащ!</div>
           </button>
         </div>
         <div class="btn-row">
@@ -263,6 +291,9 @@
         coins: 20, // starter coins so niece can try the shop soon!
         owned: ['hat_none', 'acc_none', 'fur_classic', 'shika_classic'],
         equipped: { hat: 'hat_none', acc: 'acc_none', fur: 'fur_classic', shika: 'shika_classic' },
+        openedChests: [],
+        rescuedBears: [],
+        bossDefeated: false,
         showTimer: true,
         showGuide: true,
         muted: false
@@ -278,6 +309,9 @@
             if (typeof p.showTimer === 'boolean') save.showTimer = p.showTimer;
             if (typeof p.showGuide === 'boolean') save.showGuide = p.showGuide;
             if (typeof p.muted === 'boolean') save.muted = p.muted;
+            if (Array.isArray(p.openedChests)) save.openedChests = p.openedChests;
+            if (Array.isArray(p.rescuedBears)) save.rescuedBears = p.rescuedBears;
+            if (typeof p.bossDefeated === 'boolean') save.bossDefeated = p.bossDefeated;
           }
         } catch (e) {}
       }
@@ -298,12 +332,15 @@
         { id: 'hat_santa', cat: 'hat', name: 'Зимний колпак', icon: '🎅', price: 20, rarity: 'rare', color: 0xdc2626 },
         { id: 'hat_knight', cat: 'hat', name: 'Рыцарь', icon: '🪖', price: 35, rarity: 'epic', color: 0x94a3b8 },
         { id: 'hat_crown', cat: 'hat', name: 'Корона', icon: '👑', price: 50, rarity: 'legendary', color: 0xfacc15 },
+        { id: 'hat_wizard', cat: 'hat', name: 'Шляпа мага', icon: '🧙', price: 40, rarity: 'epic', color: 0x6366f1 },
         // Accessories
         { id: 'acc_none', cat: 'acc', name: 'Без шарфа', icon: '✨', price: 0, rarity: 'common' },
         { id: 'acc_scarf_red', cat: 'acc', name: 'Красный шарф', icon: '🧣', price: 12, rarity: 'common', color: 0xe53935 },
         { id: 'acc_scarf_blue', cat: 'acc', name: 'Синий шарф', icon: '🧣', price: 12, rarity: 'common', color: 0x0ea5e9 },
         { id: 'acc_cape_red', cat: 'acc', name: 'Плащ героя', icon: '🦸', price: 30, rarity: 'epic', color: 0xdc2626 },
         { id: 'acc_cape_gold', cat: 'acc', name: 'Золотой плащ', icon: '⭐', price: 55, rarity: 'legendary', color: 0xfacc15 },
+        { id: 'acc_bee_wings', cat: 'acc', name: 'Крылья пчелы', icon: '🐝', price: 45, rarity: 'epic', color: 0xfef08a },
+        { id: 'acc_royal_cape', cat: 'acc', name: 'Королевский плащ', icon: '👑', price: 80, rarity: 'legendary', color: 0xa855f7 },
         // Fur Colors
         { id: 'fur_classic', cat: 'fur', name: 'Баарен', icon: '🤎', price: 0, rarity: 'common', color: 0x8f5629, snout: 0xf2cfa0 },
         { id: 'fur_polar', cat: 'fur', name: 'Полярный', icon: '🤍', price: 20, rarity: 'rare', color: 0xeaf4fc, snout: 0xffffff },
@@ -349,6 +386,8 @@
         punch() { this.tone(190, 0.08, 'square', 0.1, 75); },
         buy() { this.tone(660, 0.08, 'triangle', 0.14); setTimeout(() => this.tone(880, 0.08, 'triangle', 0.14), 70); setTimeout(() => this.tone(1174, 0.16, 'triangle', 0.14), 140); },
         emote() { this.tone(520, 0.09, 'sine', 0.11, 760); },
+        bounce() { this.tone(240, 0.24, 'sine', 0.16, 880); },
+        chest() { [523, 659, 784, 1046, 1318].forEach((n, i) => setTimeout(() => this.tone(n, 0.18, 'triangle', 0.15), i * 65)); },
         enemyDefeat() { this.tone(360, 0.08, 'triangle', 0.14, 580); setTimeout(() => this.tone(720, 0.14, 'triangle', 0.14), 70); },
         hurt() { this.tone(220, 0.2, 'sawtooth', 0.13, 88); },
         heart() { this.tone(523, 0.09, 'sine', 0.13); setTimeout(() => this.tone(659, 0.09, 'sine', 0.13), 75); setTimeout(() => this.tone(784, 0.16, 'sine', 0.13), 150); },
@@ -391,7 +430,9 @@
         honey: makeTex((g, s) => { g.fillStyle = '#8e1fe6'; g.fillRect(0, 0, s, s); for (let i = 0; i < 16; i++) { g.fillStyle = 'rgba(216,130,255,0.55)'; g.beginPath(); g.arc(Math.random() * s, Math.random() * s, 8, 0, Math.PI * 2); g.fill(); } }),
         vines: makeTex((g, s) => { g.fillStyle = '#8b6e35'; g.fillRect(0, 0, s, s); for (let i = 0; i < 60; i++) { g.fillStyle = i % 2 ? '#2e9e2b' : '#57cf38'; g.beginPath(); g.arc(Math.random() * s, Math.random() * s, 11, 0, Math.PI * 2); g.fill(); } }, 128, 2, 2),
         checkerBlue: makeTex((g, s) => { g.fillStyle = '#2979c2'; g.fillRect(0, 0, s, s); g.fillStyle = '#5ab2f5'; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if ((x + y) % 2 === 0) g.fillRect(x * 32, y * 32, 32, 32); }),
-        checkerGold: makeTex((g, s) => { g.fillStyle = '#e0a81c'; g.fillRect(0, 0, s, s); g.fillStyle = '#ffdf6b'; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if ((x + y) % 2 === 0) g.fillRect(x * 32, y * 32, 32, 32); })
+        checkerGold: makeTex((g, s) => { g.fillStyle = '#e0a81c'; g.fillRect(0, 0, s, s); g.fillStyle = '#ffdf6b'; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if ((x + y) % 2 === 0) g.fillRect(x * 32, y * 32, 32, 32); }),
+        sand: makeTex((g, s) => { g.fillStyle = '#ecc674'; g.fillRect(0, 0, s, s); for (let i = 0; i < 110; i++) { g.fillStyle = i % 2 ? '#f5d996' : '#dfb35c'; g.fillRect(Math.random() * s, Math.random() * s, 9, 4); } }, 128, 10, 10),
+        sandstone: makeTex((g, s) => { g.fillStyle = '#c7974c'; g.fillRect(0, 0, s, s); for (let y = 0; y < s; y += 16) { g.fillStyle = (y / 16) % 2 ? 'rgba(0,0,0,0.09)' : 'rgba(255,255,255,0.07)'; g.fillRect(0, y, s, 8); } g.strokeStyle = 'rgba(92,58,15,0.28)'; g.lineWidth = 2; for (let y = 0; y < s; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(s, y); g.stroke(); } }, 128, 6, 2)
       };
 
       // ============================================================
@@ -399,7 +440,7 @@
       // ============================================================
       const gameState = {
         mode: 'title',
-        world: 'turtle', // turtle | snow
+        world: 'hub', // hub | turtle | snow | desert | boss
         prevModeBeforeShop: 'title',
         lives: 3, maxLives: 3,
         bearsRescued: 0, totalBears: 3,
@@ -458,7 +499,8 @@
       scene.add(worldGroup);
       const colliders = [], vineZones = [], iceZones = [], honeyPuddles = [], movingPlatforms = [];
       const coinsList = [], heartsList = [], enemiesList = [], cagesList = [], npcsList = [], dustParticles = [];
-      let leverObj = null, stairSteps = [], gateObj = null;
+      const bouncePads = [], secretChests = [], hubPortals = [], hubFriends = [], bossOrbs = [];
+      let leverObj = null, stairSteps = [], gateObj = null, bossObj = null, hubShopStand = null;
 
       function addBox(w, h, d, x, y, z, mat, isCollider = true, isIce = false) {
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -530,7 +572,22 @@
           g.add(shika);
         }
 
-        g.userData = { headGroup, armL, armR, footL, footR, furMat, snoutMat, hatSlot, accSlot, shikaHeadMat };
+        let skateMesh = null;
+        if (withCosmetics) {
+          skateMesh = new THREE.Group();
+          const deck = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.1, 1.85), new THREE.MeshLambertMaterial({ color: 0xff5252 }));
+          deck.position.y = 0.14; skateMesh.add(deck);
+          const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 1.5), new THREE.MeshLambertMaterial({ color: 0xffeb3b }));
+          stripe.position.y = 0.15; skateMesh.add(stripe);
+          const wMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+          [[-0.28, -0.58], [0.28, -0.58], [-0.28, 0.58], [0.28, 0.58]].forEach(([wx, wz]) => {
+            const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.12, 8), wMat);
+            wh.rotation.z = Math.PI / 2; wh.position.set(wx, 0.08, wz); skateMesh.add(wh);
+          });
+          skateMesh.visible = false;
+          g.add(skateMesh);
+        }
+        g.userData = { headGroup, armL, armR, footL, footR, furMat, snoutMat, hatSlot, accSlot, shikaHeadMat, skateMesh };
         return g;
       }
 
@@ -578,6 +635,11 @@
             cr.position.y = 0.2; u.hatSlot.add(cr);
             const gem = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.16), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
             gem.position.set(0, 0.2, 0.44); u.hatSlot.add(gem);
+          } else if (hatItem.id === 'hat_wizard') {
+            const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.1, 10), new THREE.MeshLambertMaterial({ color: 0x4f46e5 }));
+            brim.position.y = 0.06; u.hatSlot.add(brim);
+            const cone = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.95, 8), new THREE.MeshLambertMaterial({ color: 0x6366f1 }));
+            cone.position.y = 0.52; u.hatSlot.add(cone);
           }
         }
 
@@ -591,6 +653,11 @@
             ring.position.y = 1.1; u.accSlot.add(ring);
             const tail = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.45, 0.12), mat);
             tail.position.set(0.26, 0.9, -0.38); u.accSlot.add(tail);
+          } else if (accItem.id === 'acc_bee_wings') {
+            const wMat = new THREE.MeshLambertMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.85 });
+            const wL = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.42, 0.08), wMat); wL.position.set(-0.52, 0.86, -0.4); wL.rotation.y = 0.35;
+            const wR = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.42, 0.08), wMat); wR.position.set(0.52, 0.86, -0.4); wR.rotation.y = -0.35;
+            u.accSlot.add(wL, wR);
           } else {
             const cape = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.95, 0.1), mat);
             cape.position.set(0, 0.68, -0.38); cape.rotation.x = 0.22;
@@ -696,22 +763,174 @@
         movingPlatforms.push({ mesh: res.mesh, col: res.col, w, h, d, homeX: x, homeY: y, homeZ: z, prevX: x, prevY: y, ampX, ampY, speed, phase: Math.random() * 3 });
       }
 
+      function createBouncePad(x, y, z) {
+        const g = new THREE.Group();
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.3, 0.25, 12), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
+        base.position.y = 0.12; g.add(base);
+        const top = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.2, 12), new THREE.MeshLambertMaterial({ color: 0xef4444 }));
+        top.position.y = 0.3; g.add(top);
+        g.position.set(x, y, z); worldGroup.add(g);
+        bouncePads.push({ mesh: g, x, y, z, cooldown: 0 });
+      }
+
+      function createSecretChest(chestId, x, y, z, rewardItemId, rewardLabel) {
+        const opened = save.openedChests.includes(chestId);
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.8, 0.95), new THREE.MeshLambertMaterial({ color: 0xdc2626 }));
+        body.position.y = 0.4; g.add(body);
+        const trim = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.18, 1.0), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
+        trim.position.y = 0.72; g.add(trim);
+        const lid = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.36, 0.96), new THREE.MeshLambertMaterial({ color: 0xb91c1c }));
+        lid.position.set(0, 0.98, 0);
+        if (opened) { lid.rotation.x = -1.2; lid.position.set(0, 1.15, -0.35); }
+        g.add(lid);
+        g.position.set(x, y, z); worldGroup.add(g);
+        secretChests.push({ id: chestId, x, y, z, lid, opened, rewardItemId, rewardLabel });
+      }
+
+      function createHubPortal(worldId, label, x, y, z, colorHex) {
+        const g = new THREE.Group();
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.28, 8, 18), new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.35 }));
+        ring.position.y = 2.4; g.add(ring);
+        const disc = new THREE.Mesh(new THREE.CircleGeometry(1.85, 16), new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.45, side: THREE.DoubleSide }));
+        disc.position.y = 2.4; g.add(disc);
+        const pad = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.5, 0.3, 14), new THREE.MeshLambertMaterial({ color: 0xe2e8f0 }));
+        pad.position.y = 0.15; g.add(pad);
+        g.position.set(x, y, z); worldGroup.add(g);
+        hubPortals.push({ worldId, label, x, y, z, ring, disc });
+      }
+
       function buildWorld() {
         while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
         colliders.length = 0; vineZones.length = 0; iceZones.length = 0; honeyPuddles.length = 0;
         movingPlatforms.length = 0; coinsList.length = 0; heartsList.length = 0;
         enemiesList.length = 0; cagesList.length = 0; npcsList.length = 0; stairSteps = [];
+        bouncePads.length = 0; secretChests.length = 0; hubPortals.length = 0; hubFriends.length = 0;
+        bossOrbs.forEach(o => scene.remove(o.mesh)); bossOrbs.length = 0;
+        bossObj = null; hubShopStand = null; leverObj = null; gateObj = null;
+        document.getElementById('boss-bar-wrap').style.display = 'none';
+
+        // === SPECIAL WORLD 1: BEAR VILLAGE HUB ===
+        if (gameState.world === 'hub') {
+          snowPoints.visible = false;
+          scene.background = new THREE.Color(0x52c4ff);
+          scene.fog = new THREE.Fog(0x88dcff, 56, 130);
+          document.getElementById('hud-world-icon').textContent = '🏡';
+          const gMat = new THREE.MeshLambertMaterial({ map: tex.grass });
+          const dMat = new THREE.MeshLambertMaterial({ map: tex.dirt });
+          const cMat = new THREE.MeshLambertMaterial({ map: tex.cliff });
+          addBox(64, 2, 64, 0, -1, 0, gMat, true);
+          addBox(6, 0.08, 42, 0, 0.04, 0, dMat, false);
+          addBox(42, 0.08, 6, 0, 0.04, 0, dMat, false);
+          // Canyon ring
+          addBox(4, 14, 68, -32, 6, 0, cMat, true);
+          addBox(4, 14, 68, 32, 6, 0, cMat, true);
+          addBox(68, 14, 4, 0, 6, 32, cMat, true);
+          addBox(68, 14, 4, 0, 6, -32, cMat, true);
+
+          // 4 World Portals
+          createHubPortal('turtle', 'Черепахоград', -16, 0, -14, 0x22c55e);
+          createHubPortal('snow', 'Снежная долина', 0, 0, -20, 0x38bdf8);
+          createHubPortal('desert', 'Бимотепская Пустыня', 16, 0, -14, 0xf59e0b);
+          createHubPortal('boss', 'Арена Королевы Пчёл', 0, 0, -4, 0xc026d3);
+
+          // Cozy Wardrobe Shop Stand
+          const sh = new THREE.Group();
+          const counter = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.3, 2.0), new THREE.MeshLambertMaterial({ map: tex.logs }));
+          counter.position.y = 0.65; sh.add(counter);
+          const awning = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.35, 2.5), new THREE.MeshLambertMaterial({ color: 0xf43f5e }));
+          awning.position.set(0, 3.1, 0); sh.add(awning);
+          [-1.9, 1.9].forEach(px => {
+            const p = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 3.0, 6), new THREE.MeshLambertMaterial({ color: 0x78350f }));
+            p.position.set(px, 1.5, 0.8); sh.add(p);
+          });
+          sh.position.set(14, 0, 12); worldGroup.add(sh);
+          colliders.push({ minX: 11.8, maxX: 16.2, minY: 0, maxY: 3.3, minZ: 10.9, maxZ: 13.1 });
+          hubShopStand = { x: 14, y: 0, z: 12 };
+
+          // Bouncy Trampoline & Secret Chest in Hub
+          createBouncePad(-12, 0, 12);
+          addBox(5, 4.5, 5, -18, 2.25, 16, new THREE.MeshLambertMaterial({ map: tex.checkerGold }), true);
+          createSecretChest('hub_chest', -18, 4.5, 16, 'hat_wizard', 'Шляпа мага');
+
+          // Rescued friends wandering happily around the hub!
+          const friendPalette = [0x9e6b43, 0xe8f4fc, 0xf59e0b, 0x6d4c3d, 0xfff3e0, 0xd4a373, 0x65a30d, 0xb87b46, 0xf472b6];
+          const count = Math.max(1, Math.min(9, save.rescuedBears.length));
+          for (let i = 0; i < count; i++) {
+            const ang = (i / count) * Math.PI * 2;
+            const fx = Math.cos(ang) * 9, fz = 11 + Math.sin(ang) * 7;
+            const bm = createBearModel(friendPalette[i % friendPalette.length], 0xf2cfa0, false);
+            bm.scale.setScalar(0.85);
+            bm.position.set(fx, 0, fz);
+            worldGroup.add(bm);
+            hubFriends.push({ mesh: bm, baseX: fx, baseZ: fz, phase: i * 1.3 });
+          }
+
+          [[-24, 0, -24], [24, 0, -24], [-24, 0, 24], [24, 0, 24]].forEach(([tx, ty, tz]) => createTree(tx, ty, tz, false));
+          createNPC(-5, 0, 18, 'Шика-Гид', [
+            'Добро пожаловать в Медвежью Деревню! Все спасённые медведи живут здесь.',
+            'Заходи в любой цветной портал, катайся на скейте (кнопка 🛹) и прыгай на батуте к секретному сундуку!'
+          ], false);
+          for (let i = 0; i < 6; i++) createCoin(-6 + i * 2.4, 1.1, 14);
+          return;
+        }
+
+        // === SPECIAL WORLD 2: QUEEN BEE BOSS ARENA ===
+        if (gameState.world === 'boss') {
+          snowPoints.visible = false;
+          scene.background = new THREE.Color(0x3b1d5e);
+          scene.fog = new THREE.Fog(0x4c1d95, 45, 110);
+          document.getElementById('hud-world-icon').textContent = '👑';
+          document.getElementById('boss-bar-wrap').style.display = 'block';
+          document.getElementById('boss-bar-fill').style.width = '100%';
+
+          const arenaMat = new THREE.MeshLambertMaterial({ map: tex.checkerGold });
+          addBox(44, 2, 44, 0, -1, 0, arenaMat, true);
+          const wallMat = new THREE.MeshLambertMaterial({ color: 0x581c87 });
+          addBox(3, 12, 46, -22, 5, 0, wallMat, true);
+          addBox(3, 12, 46, 22, 5, 0, wallMat, true);
+          addBox(46, 12, 3, 0, 5, 22, wallMat, true);
+          addBox(46, 12, 3, 0, 5, -22, wallMat, true);
+
+          createBouncePad(-12, 0, 0);
+          createBouncePad(12, 0, 0);
+          createHeart(-14, 1.1, 14);
+          createHeart(14, 1.1, -14);
+
+          // Giant Queen Bee Boss!
+          const bg = new THREE.Group();
+          const bBody = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.0, 3.8), new THREE.MeshLambertMaterial({ color: 0xfacc15 }));
+          bg.add(bBody);
+          const bStripe = new THREE.Mesh(new THREE.BoxGeometry(3.3, 3.05, 1.0), new THREE.MeshLambertMaterial({ color: 0x18181b }));
+          bg.add(bStripe);
+          const bCrown = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 0.9, 1.0, 6), new THREE.MeshStandardMaterial({ color: 0xfef08a, metalness: 0.7, roughness: 0.2 }));
+          bCrown.position.y = 2.0; bg.add(bCrown);
+          const wL = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.16, 1.5), new THREE.MeshLambertMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.85 }));
+          wL.position.set(-2.3, 1.4, 0); bg.add(wL);
+          const wR = wL.clone(); wR.position.x = 2.3; bg.add(wR);
+          const eMat = new THREE.MeshBasicMaterial({ color: 0xe879f9 });
+          const eL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.15), eMat); eL.position.set(-0.7, 0.3, 1.92); bg.add(eL);
+          const eR = eL.clone(); eR.position.x = 0.7; bg.add(eR);
+          bg.position.set(0, 6.5, -6); worldGroup.add(bg);
+
+          bossObj = {
+            mesh: bg, wL, wR, x: 0, y: 6.5, z: -6,
+            hp: 5, maxHp: 5, state: 'hover', timer: 3.5, shootTimer: 1.4, hurtFlash: 0
+          };
+          return;
+        }
 
         const isSnow = gameState.world === 'snow';
+        const isDesert = gameState.world === 'desert';
         snowPoints.visible = isSnow;
-        scene.background = new THREE.Color(isSnow ? 0x88ccf0 : 0x52c4ff);
-        scene.fog = new THREE.Fog(isSnow ? 0xbfe6fa : 0x7dd6ff, 54, 128);
-        document.getElementById('hud-world-icon').textContent = isSnow ? '❄️' : '🐢';
+        scene.background = new THREE.Color(isDesert ? 0xf2c97d : (isSnow ? 0x88ccf0 : 0x52c4ff));
+        scene.fog = new THREE.Fog(isDesert ? 0xf7dba3 : (isSnow ? 0xbfe6fa : 0x7dd6ff), 54, 128);
+        document.getElementById('hud-world-icon').textContent = isDesert ? '🏜️' : (isSnow ? '❄️' : '🐢');
 
-        const floorMat = new THREE.MeshLambertMaterial({ map: isSnow ? tex.snow : tex.grass });
-        const pathMat = new THREE.MeshLambertMaterial({ map: isSnow ? tex.snow : tex.dirt, color: isSnow ? 0xcce3f6 : 0xffffff });
-        const cliffMat = new THREE.MeshLambertMaterial({ map: isSnow ? tex.frostRock : tex.cliff });
-        const stepMat = isSnow ? new THREE.MeshStandardMaterial({ map: tex.ice, color: 0x99e6ff, roughness: 0.1 }) : new THREE.MeshLambertMaterial({ color: 0xaab4be });
+        const floorMat = new THREE.MeshLambertMaterial({ map: isDesert ? tex.sand : (isSnow ? tex.snow : tex.grass) });
+        const pathMat = new THREE.MeshLambertMaterial({ map: isDesert ? tex.sandstone : (isSnow ? tex.snow : tex.dirt), color: isDesert ? 0xf0cc84 : (isSnow ? 0xcce3f6 : 0xffffff) });
+        const cliffMat = new THREE.MeshLambertMaterial({ map: isDesert ? tex.sandstone : (isSnow ? tex.frostRock : tex.cliff) });
+        const stepMat = isDesert ? new THREE.MeshLambertMaterial({ map: tex.sandstone, color: 0xf0cc7a }) : (isSnow ? new THREE.MeshStandardMaterial({ map: tex.ice, color: 0x99e6ff, roughness: 0.1 }) : new THREE.MeshLambertMaterial({ color: 0xaab4be }));
 
         addBox(68, 2, 52, 0, -1, 12, floorMat, true);
         addBox(5.6, 0.08, 34, 0, 0.04, 12, pathMat, false);
@@ -725,8 +944,38 @@
         addBox(72, 16, 4, 0, 7, 38, cliffMat, true);
         addBox(72, 16, 4, 0, 7, -50, cliffMat, true);
 
-        // River / Frozen lake
-        if (isSnow) {
+        // River / Frozen lake / Desert Oasis & Stepped Pyramid
+        if (isDesert) {
+          // Oasis turquoise pond on lower-left
+          const oasis = new THREE.Mesh(new THREE.CylinderGeometry(6.8, 6.8, 0.14, 18), new THREE.MeshStandardMaterial({ map: tex.water, color: 0x26c6da, transparent: true, opacity: 0.9 }));
+          oasis.position.set(-14, 0.07, 12); worldGroup.add(oasis);
+          addBox(3.2, 0.48, 3.2, -14, 0.22, 12, new THREE.MeshLambertMaterial({ map: tex.sandstone }), true);
+          // Cactus decorations
+          const cacMat = new THREE.MeshLambertMaterial({ color: 0x2e7d32 });
+          [[10, 0, 18], [18, 0, 4], [-22, 0, 2], [14, 4.5, -18], [-15, 4.5, -17]].forEach(([cx, cy, cz]) => {
+            const cg = new THREE.Group();
+            const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.65, 2.4, 0.65), cacMat); trunk.position.y = 1.2; cg.add(trunk);
+            const arm1 = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.45, 0.45), cacMat); arm1.position.set(0.5, 1.4, 0); cg.add(arm1);
+            const arm2 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.0, 0.45), cacMat); arm2.position.set(1.0, 1.85, 0); cg.add(arm2);
+            cg.position.set(cx, cy, cz); worldGroup.add(cg);
+          });
+          // Stepped Sand Pyramid on lower-right (jump up to rescue Bear #1!)
+          addBox(12, 1.4, 12, 17, 0.7, 13, stepMat, true);
+          addBox(8.6, 1.4, 8.6, 17, 2.1, 13, stepMat, true);
+          addBox(5.2, 1.4, 5.2, 17, 3.5, 13, stepMat, true);
+          // Palm trees around oasis
+          [[-21, 0, 16], [-8, 0, 18], [-20, 0, 6]].forEach(([px, py, pz]) => {
+            const pg = new THREE.Group();
+            const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.48, 4.4, 6), new THREE.MeshLambertMaterial({ color: 0x8d5524 }));
+            tr.position.y = 2.2; tr.rotation.z = 0.08; pg.add(tr);
+            for (let a = 0; a < 5; a++) {
+              const leaf = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.18, 0.7), new THREE.MeshLambertMaterial({ color: 0x43a047 }));
+              leaf.position.set(Math.cos(a * 1.26) * 1.1, 4.4, Math.sin(a * 1.26) * 1.1);
+              leaf.rotation.y = -a * 1.26; leaf.rotation.z = -0.25; pg.add(leaf);
+            }
+            pg.position.set(px, py, pz); worldGroup.add(pg);
+          });
+        } else if (isSnow) {
           addBox(16, 0.12, 20, 16, 0.06, 11, new THREE.MeshStandardMaterial({ map: tex.ice, roughness: 0.08 }), false, true);
           // Cozy cabin
           const cab = new THREE.Group();
@@ -767,9 +1016,9 @@
         // Upper-right cliff (moving platforms or vines)
         addBox(12, 4.8, 12, 23, 6.6, -40, cliffMat, true);
         addBox(12, 0.3, 12, 23, 9.1, -40, floorMat, false);
-        if (isSnow) {
-          createMovingPlatform(3.8, 0.6, 3.8, 15, 6.8, -28, 2.8, 0, 1.4, stepMat, true);
-          addBox(3.8, 0.6, 3.8, 21, 8.0, -33, stepMat, true, true);
+        if (isSnow || isDesert) {
+          createMovingPlatform(3.8, 0.6, 3.8, 15, 6.8, -28, 2.8, 0, isDesert ? 1.7 : 1.4, stepMat, isSnow);
+          addBox(3.8, 0.6, 3.8, 21, 8.0, -33, stepMat, true, isSnow);
         } else {
           const vm = new THREE.Mesh(new THREE.BoxGeometry(5.5, 5.2, 0.35), new THREE.MeshLambertMaterial({ map: tex.vines }));
           vm.position.set(23, 6.8, -33.85); worldGroup.add(vm);
@@ -783,18 +1032,24 @@
         addBox(10.5, 0.3, 10.5, -23, 9.5, -40, floorMat, false);
 
         // Trees, NPCs, Honey
-        [[-23, 0, 24], [22, 0, 25], [-24, 0, -2], [24, 0, -3], [-25, 4.5, -16], [25, 4.5, -16], [-10, 4.5, -36], [10, 4.5, -36]]
-          .forEach(([x, y, z]) => createTree(x, y, z, isSnow));
-        createNPC(isSnow ? -4.8 : 4.2, 0, 20, isSnow ? 'Снеговик Пушок' : 'Черепаха', [
-          isSnow ? 'Добро пожаловать в Снежную долину! Спаси Снежка, Бурана и Пломбира!' : 'Баарен! Пчёлы разлили фиолетовый мёд! Спаси 3 медведей!',
+        if (!isDesert) {
+          [[-23, 0, 24], [22, 0, 25], [-24, 0, -2], [24, 0, -3], [-25, 4.5, -16], [25, 4.5, -16], [-10, 4.5, -36], [10, 4.5, -36]]
+            .forEach(([x, y, z]) => createTree(x, y, z, isSnow));
+        }
+        createNPC(isSnow ? -4.8 : 4.2, 0, 20, isDesert ? 'Черепаха-Археолог' : (isSnow ? 'Снеговик Пушок' : 'Черепаха'), [
+          isDesert ? 'Добро пожаловать в Бимотепскую Пустыню! Фараон спрятан на вершине пирамиды, а ещё два медведя — на скалах!' : (isSnow ? 'Добро пожаловать в Снежную долину! Спаси Снежка, Бурана и Пломбира!' : 'Баарен! Пчёлы разлили фиолетовый мёд! Спаси 3 медведей!'),
           'Совет: на бегу нажми B + A (или Shift + Пробел) для длинного прыжка, а в воздухе C для шлепка животом!'
         ], isSnow);
 
-        createHoney(isSnow ? 8 : 14, 0, isSnow ? 3 : 16, 2.2);
+        createHoney(isDesert ? -4 : (isSnow ? 8 : 14), 0, isDesert ? 8 : (isSnow ? 3 : 16), 2.2);
         createHoney(-6, 4.5, -29, 2.2);
 
         // 3 Caged Bears
-        if (isSnow) {
+        if (isDesert) {
+          createCage(1, 17, 4.2, 13, 'Мишка Фараон', 0xf59e0b, 0xfef3c7);
+          createCage(2, 23, 9.25, -40, 'Мишка Сахара', 0xd4a373, 0xfefae0);
+          createCage(3, -23, 9.65, -40, 'Мишка Кактус', 0x65a30d, 0xd9f99d);
+        } else if (isSnow) {
           createCage(1, 21, 0, 10, 'Мишка Снежок', 0xe8f4fc, 0xffffff);
           createCage(2, 23, 9.25, -40, 'Мишка Буран', 0x6d4c3d, 0xd9a773);
           createCage(3, -23, 9.65, -40, 'Мишка Пломбир', 0xfff3e0, 0xffffff);
@@ -834,6 +1089,8 @@
         for (let i = 0; i < 5; i++) createCoin(0, 5.6, -15 - i * 5.2);
         createCoin(-13, 7.2, -24); createCoin(21, 9.6, -33);
         createHeart(0, 5.6, -32);
+        createBouncePad(6.5, 0, -4.5);
+        createSecretChest(gameState.world + '_chest', isSnow ? -25 : (isDesert ? -14 : 18), isSnow ? 0 : (isDesert ? 0.46 : 0), isSnow ? 20 : (isDesert ? 12 : 20), isDesert ? 'acc_bee_wings' : 'hat_crown', isDesert ? 'Крылья пчелы' : 'Корона');
       }
 
       // ============================================================
@@ -843,7 +1100,7 @@
         x: 0, y: 0.2, z: 26, vx: 0, vy: 0, vz: 0, yaw: Math.PI,
         radius: 0.62, height: 1.85, grounded: false, onVine: false, onIce: false,
         jumpsLeft: 2, attackTimer: 0, diveTimer: 0, stompActive: false, longJumpTimer: 0,
-        lastBTime: 0, walkPhase: 0, knockbackTimer: 0
+        lastBTime: 0, walkPhase: 0, knockbackTimer: 0, onSkate: false
       };
       const moveBadge = document.getElementById('move-badge');
       let moveBadgeTimer = null;
@@ -930,6 +1187,25 @@
         for (const c of cagesList) if (!c.rescued && Math.hypot(player.x - c.x, player.z - c.z) < 3.0 && Math.abs(player.y - c.y) < 2.2) {
           rescueBear(c); return;
         }
+        // Secret Chests
+        for (const ch of secretChests) if (!ch.opened && Math.hypot(player.x - ch.x, player.z - ch.z) < 2.8 && Math.abs(player.y - ch.y) < 2.0) {
+          ch.opened = true; ch.lid.rotation.x = -1.2; ch.lid.position.set(0, 1.15, -0.35);
+          if (!save.openedChests.includes(ch.id)) save.openedChests.push(ch.id);
+          save.coins += 25;
+          let bonusTxt = '+25 монет!';
+          if (ch.rewardItemId && !save.owned.includes(ch.rewardItemId)) {
+            save.owned.push(ch.rewardItemId);
+            bonusTxt = `Секретный сундук! +25 монет и ${ch.rewardLabel}!`;
+          }
+          persistSave(); updateHUD(); AudioFX.chest();
+          spawnDust(ch.x, ch.y + 1.0, ch.z, 16, 0xfacc15);
+          showToast(bonusTxt);
+          return;
+        }
+        // Hub Wardrobe Shop Stand
+        if (hubShopStand && Math.hypot(player.x - hubShopStand.x, player.z - hubShopStand.z) < 3.8) {
+          openShop(); return;
+        }
         for (const n of npcsList) if (Math.hypot(player.x - n.x, player.z - n.z) < 2.8 && Math.abs(player.y - n.y) < 1.8) {
           openDialogue(n.name, n.lines); return;
         }
@@ -949,6 +1225,7 @@
         if (e.code === 'Space') { e.preventDefault(); handleJump(); }
         else if (['KeyE', 'KeyF', 'ShiftLeft', 'ShiftRight'].includes(e.code)) { e.preventDefault(); handleAction(); }
         else if (e.code === 'KeyC') handleStomp();
+        else if (e.code === 'KeyT') toggleSkate();
         else if (e.code === 'Digit1') triggerEmote('👋');
         else if (e.code === 'Digit2') triggerEmote('😄');
         else if (e.code === 'Digit3') triggerEmote('❤️');
@@ -1056,7 +1333,10 @@
 
       function rescueBear(cage) {
         cage.rescued = true; cage.cageBars.visible = false; cage.col.maxY = -999;
-        gameState.bearsRescued++; save.coins += 10; persistSave(); updateHUD(); AudioFX.rescue();
+        gameState.bearsRescued++; save.coins += 10;
+        const bKey = gameState.world + '_' + cage.id;
+        if (!save.rescuedBears.includes(bKey)) save.rescuedBears.push(bKey);
+        persistSave(); updateHUD(); AudioFX.rescue();
         spawnDust(cage.x, cage.y + 1.2, cage.z, 16, 0xffe066);
         showToast(gameState.bearsRescued >= 3 ? 'Все 3 медведя спасены! +10 монет! Врата открыты!' : `${cage.name} спасён! +10 монет!`);
       }
@@ -1084,7 +1364,7 @@
         AudioFX.init(); AudioFX.startBgm(); buildWorld();
         gameState.lives = 3; gameState.bearsRescued = 0; gameState.leverPulled = false;
         gameState.stairsProgress = 0; gameState.gateProgress = 0; gameState.elapsed = 0; gameState.invulnTimer = 0;
-        player.x = 0; player.y = 0.2; player.z = 26; player.vx = 0; player.vy = 0; player.vz = 0; player.yaw = Math.PI;
+        player.x = 0; player.y = 0.2; player.z = (gameState.world === 'boss' ? 14 : (gameState.world === 'hub' ? 20 : 26)); player.vx = 0; player.vy = 0; player.vz = 0; player.yaw = Math.PI;
         player.grounded = false; player.jumpsLeft = 2; player.stompActive = false; camYaw = 0; camPitch = 0.36;
         ['title-overlay', 'pause-overlay', 'gameover-overlay', 'victory-overlay', 'shop-overlay'].forEach(id => document.getElementById(id).classList.add('hidden'));
         document.getElementById('hud').style.display = 'block';
@@ -1100,6 +1380,15 @@
       });
       document.getElementById('btn-start').addEventListener('click', () => startGame(gameState.world));
       document.getElementById('btn-open-shop-title').addEventListener('click', openShop);
+      function toggleSkate() {
+        AudioFX.init();
+        player.onSkate = !player.onSkate;
+        playerMesh.userData.skateMesh.visible = player.onSkate;
+        document.getElementById('btn-skate').classList.toggle('skate-on', player.onSkate);
+        AudioFX.emote();
+        showMoveBadge(player.onSkate ? '🛹 Скейт включён!' : '🐾 Пешком');
+      }
+      document.getElementById('btn-skate').addEventListener('click', toggleSkate);
       document.getElementById('btn-shop').addEventListener('click', openShop);
       document.getElementById('btn-open-shop-win').addEventListener('click', openShop);
       document.getElementById('btn-close-shop').addEventListener('click', closeShop);
@@ -1111,7 +1400,7 @@
       document.getElementById('btn-restart-pause').addEventListener('click', () => startGame(gameState.world));
       document.getElementById('btn-restart-go').addEventListener('click', () => startGame(gameState.world));
       document.getElementById('btn-restart-win').addEventListener('click', () => startGame(gameState.world));
-      document.getElementById('btn-next-world').addEventListener('click', () => startGame(gameState.world === 'turtle' ? 'snow' : 'turtle'));
+      document.getElementById('btn-next-world').addEventListener('click', () => startGame(gameState.world === 'turtle' ? 'snow' : (gameState.world === 'snow' ? 'desert' : (gameState.world === 'desert' ? 'boss' : 'hub'))));
       document.getElementById('btn-switch-world').addEventListener('click', () => {
         document.getElementById('pause-overlay').classList.add('hidden');
         document.getElementById('hud').style.display = 'none';
@@ -1156,7 +1445,7 @@
         const inLen = Math.hypot(inX, inZ); if (inLen > 1) { inX /= inLen; inZ /= inLen; }
         player.onVine = inVine && (inZ < -0.15 || player.vy > 0 || !player.grounded);
 
-        const maxSpd = onIce ? 10.6 : 8.5;
+        const maxSpd = player.onSkate ? 13.0 : (onIce ? 10.6 : 8.5);
         if (player.knockbackTimer <= 0 && player.diveTimer <= 0 && player.longJumpTimer <= 0 && !player.stompActive) {
           if (inLen > 0.08) {
             const mx = inX * Math.cos(camYaw) + inZ * Math.sin(camYaw);
@@ -1329,12 +1618,105 @@
           else { p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt; p.mesh.scale.setScalar(p.life * 2); }
         }
 
+        // Bounce Pads
+        for (const bp of bouncePads) {
+          if (bp.cooldown > 0) bp.cooldown -= dt;
+          if (bp.cooldown <= 0 && Math.hypot(player.x - bp.x, player.z - bp.z) < 1.35 && Math.abs(player.y - bp.y) < 1.1) {
+            player.vy = 18.2; player.grounded = false; player.jumpsLeft = 1; bp.cooldown = 0.45;
+            AudioFX.bounce(); spawnDust(bp.x, bp.y + 0.4, bp.z, 10, 0xfacc15);
+            showMoveBadge('🍄 Супер-батут!');
+          }
+        }
+
+        // Hub Portals & Wandering Friends
+        for (const pt of hubPortals) {
+          pt.ring.rotation.z += dt * 1.5;
+          if (Math.hypot(player.x - pt.x, player.z - pt.z) < 1.9 && Math.abs(player.y - pt.y) < 1.8) {
+            startGame(pt.worldId);
+            return;
+          }
+        }
+        for (const fr of hubFriends) {
+          fr.phase += dt * 2.4;
+          fr.mesh.position.y = Math.abs(Math.sin(fr.phase)) * 0.45;
+          fr.mesh.rotation.y += dt * 0.9;
+        }
+
+        // Queen Bee Boss AI
+        if (bossObj && bossObj.hp > 0) {
+          bossObj.timer -= dt;
+          bossObj.wL.rotation.z = Math.sin(gameState.elapsed * 26) * 0.45;
+          bossObj.wR.rotation.z = -Math.sin(gameState.elapsed * 26) * 0.45;
+          if (bossObj.hurtFlash > 0) bossObj.hurtFlash -= dt;
+          bossObj.mesh.visible = bossObj.hurtFlash <= 0 || Math.floor(bossObj.hurtFlash * 16) % 2 === 0;
+
+          if (bossObj.state === 'hover') {
+            const ang = gameState.elapsed * 1.15;
+            bossObj.x += (Math.sin(ang) * 11 - bossObj.x) * Math.min(1, dt * 3);
+            bossObj.z += (Math.cos(ang) * 9 - bossObj.z) * Math.min(1, dt * 3);
+            bossObj.y += (6.2 + Math.sin(gameState.elapsed * 4) * 0.6 - bossObj.y) * Math.min(1, dt * 4);
+            bossObj.shootTimer -= dt;
+            if (bossObj.shootTimer <= 0) {
+              bossObj.shootTimer = 1.5;
+              const orb = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 8), new THREE.MeshBasicMaterial({ color: 0xc026d3 }));
+              orb.position.set(bossObj.x, bossObj.y - 0.8, bossObj.z);
+              scene.add(orb);
+              const dx = player.x - bossObj.x, dz = player.z - bossObj.z, dl = Math.hypot(dx, dz) || 1;
+              bossOrbs.push({ mesh: orb, vx: (dx / dl) * 9.5, vy: -3.5, vz: (dz / dl) * 9.5, life: 3.5 });
+            }
+            if (bossObj.timer <= 0) { bossObj.state = 'dizzy'; bossObj.timer = 4.0; showToast('Королева Пчёл устала! Бей её!'); }
+          } else {
+            // Dizzy on the ground — player can attack or stomp her!
+            bossObj.y += (1.7 - bossObj.y) * Math.min(1, dt * 5);
+            bossObj.mesh.rotation.y += dt * 5;
+            if (Math.hypot(player.x - bossObj.x, player.z - bossObj.z) < 2.9 && Math.abs(player.y - bossObj.y) < 2.6) {
+              const hit = player.attackTimer > 0 || player.diveTimer > 0 || player.stompActive || player.vy < -1;
+              if (hit && bossObj.hurtFlash <= 0) {
+                bossObj.hp--; bossObj.hurtFlash = 0.7; bossObj.state = 'hover'; bossObj.timer = 4.2;
+                player.vy = 11; player.jumpsLeft = 2; player.stompActive = false;
+                document.getElementById('boss-bar-fill').style.width = `${(bossObj.hp / bossObj.maxHp) * 100}%`;
+                AudioFX.enemyDefeat(); spawnDust(bossObj.x, bossObj.y, bossObj.z, 16, 0xfacc15);
+                if (bossObj.hp <= 0) {
+                  bossObj.mesh.visible = false;
+                  save.coins += 50; save.bossDefeated = true;
+                  if (!save.owned.includes('acc_royal_cape')) save.owned.push('acc_royal_cape');
+                  persistSave(); updateHUD(); AudioFX.victory();
+                  gameState.mode = 'victory';
+                  document.getElementById('win-subtitle').textContent = 'Королева Пчёл повержена! +50 монет и Королевский плащ в Гардеробе!';
+                  document.getElementById('win-coins').textContent = String(save.coins);
+                  const m = Math.floor(gameState.elapsed / 60), s = Math.floor(gameState.elapsed % 60);
+                  document.getElementById('win-time').textContent = `${m}:${s < 10 ? '0' : ''}${s}`;
+                  document.getElementById('victory-overlay').classList.remove('hidden');
+                  return;
+                }
+              }
+            }
+            if (bossObj.timer <= 0) { bossObj.state = 'hover'; bossObj.timer = 4.5; }
+          }
+          bossObj.mesh.position.set(bossObj.x, bossObj.y, bossObj.z);
+          if (bossObj.state === 'hover') bossObj.mesh.lookAt(player.x, bossObj.y, player.z);
+        }
+
+        // Boss Purple Honey Orbs
+        for (let i = bossOrbs.length - 1; i >= 0; i--) {
+          const o = bossOrbs[i]; o.life -= dt;
+          o.mesh.position.x += o.vx * dt; o.mesh.position.z += o.vz * dt;
+          o.mesh.position.y = Math.max(0.6, o.mesh.position.y + o.vy * dt);
+          if (Math.hypot(player.x - o.mesh.position.x, player.z - o.mesh.position.z) < 1.25 && Math.abs(player.y + 0.8 - o.mesh.position.y) < 1.3) {
+            hurtPlayer(player.x - o.mesh.position.x, player.z - o.mesh.position.z);
+            o.life = 0;
+          }
+          if (o.life <= 0) { scene.remove(o.mesh); bossOrbs.splice(i, 1); }
+        }
+
         // Action prompt
         let msg = '';
         if (leverObj && !gameState.leverPulled && Math.hypot(player.x - leverObj.x, player.z - leverObj.z) < 2.8 && Math.abs(player.y - leverObj.y) < 2) msg = 'Нажмите B (или E) — потянуть рычаг';
         else {
           for (const c of cagesList) if (!c.rescued && Math.hypot(player.x - c.x, player.z - c.z) < 3.0 && Math.abs(player.y - c.y) < 2.2) { msg = `Нажмите B (или E) — спасти ${c.name}`; break; }
           if (!msg) for (const n of npcsList) if (Math.hypot(player.x - n.x, player.z - n.z) < 2.8 && Math.abs(player.y - n.y) < 1.8) { msg = `Нажмите B (или E) — поговорить (${n.name})`; break; }
+          if (!msg) for (const ch of secretChests) if (!ch.opened && Math.hypot(player.x - ch.x, player.z - ch.z) < 2.8 && Math.abs(player.y - ch.y) < 2.0) { msg = 'Нажмите B (или E) — открыть секретный сундук!'; break; }
+          if (!msg && hubShopStand && Math.hypot(player.x - hubShopStand.x, player.z - hubShopStand.z) < 3.8) msg = 'Нажмите B (или E) — открыть Лавку нарядов';
         }
         const pr = document.getElementById('action-prompt');
         pr.style.display = msg ? 'block' : 'none'; if (msg) pr.textContent = msg;
